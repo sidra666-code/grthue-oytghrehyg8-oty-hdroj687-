@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>TAKİP ET Bedava Jeton  — Demo</title>
+<style>
+  :root{
+    --bg1:#081226; --bg2:#071b2b;
+    --card:#0b1220; --accent:#ff4d6d; --muted:#98a0b3;
+    --glass: rgba(255,255,255,0.03);
+  }
+  *{box-sizing:border-box;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;}
+  body{margin:0;min-height:100vh;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:#eaf2ff;display:flex;align-items:center;justify-content:center;padding:24px;}
+  .container{width:100%;max-width:980px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:14px;padding:22px;box-shadow:0 20px 60px rgba(2,6,23,0.7);}
+  header{display:flex;gap:14px;align-items:center;}
+  .logo-circle{width:68px;height:68px;border-radius:14px;background:linear-gradient(135deg,#111827,#0b2440);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,0.5);}
+  h1{margin:0;font-size:20px}
+  p.lead{margin:6px 0 0;color:var(--muted);font-size:13px}
+  .grid{display:grid;grid-template-columns:1fr 340px;gap:18px;margin-top:18px;}
+  @media (max-width:940px){ .grid{grid-template-columns:1fr;}}
+  .card{background:var(--card);border-radius:12px;padding:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.02);}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  input[type="text"]{width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);background:var(--glass);color:#eaf2ff;font-size:15px;outline:none}
+  .amounts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .amt{padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));cursor:pointer;min-width:96px;display:flex;justify-content:space-between;align-items:center}
+  .amt.selected{box-shadow:0 8px 28px rgba(255,77,109,0.08);transform:translateY(-4px);border-color:rgba(255,77,109,0.28)}
+  .send{margin-top:14px;padding:12px;border-radius:12px;border:0;background:linear-gradient(90deg,var(--accent),#ff7a88);color:white;font-weight:700;font-size:15px;width:100%;cursor:pointer;box-shadow:0 10px 30px rgba(255,77,109,0.12)}
+  .muted{color:var(--muted);font-size:13px;margin-top:8px}
+  .right{display:flex;flex-direction:column;align-items:center;gap:12px;justify-content:center;padding:12px}
+  .big-coin{width:140px;height:140px;border-radius:50%;display:flex;align-items:center;justify-content:center;background: radial-gradient(circle at 30% 25%, #fff3b8, #ffc288 60%);box-shadow:0 12px 30px rgba(0,0,0,0.5) inset;}
+  .history{width:100%;max-height:220px;overflow:auto;background:rgba(255,255,255,0.02);padding:10px;border-radius:10px}
+  .history .row{display:flex;justify-content:space-between;align-items:center;padding:8px;border-bottom:1px dashed rgba(255,255,255,0.02);font-size:13px}
+  .progress-wrap{margin-top:12px}
+  .progress{height:12px;background:rgba(255,255,255,0.03);border-radius:999px;overflow:hidden}
+  .progress > i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#ffd27a,#ff8b7a)}
+  .status{margin-top:8px;font-size:13px;color:var(--muted)}
+  .badge{display:inline-block;padding:6px 8px;border-radius:999px;background:rgba(255,255,255,0.03);font-weight:700;color:#ffd7d7;font-size:12px;border:1px solid rgba(255,255,255,0.02)}
+  .prank-note{margin-top:12px;padding:10px;border-radius:10px;background:linear-gradient(90deg, rgba(255,200,80,0.06), rgba(255,200,80,0.03));color:#fff8e6;border:1px solid rgba(255,200,80,0.08);font-size:13px}
+  .footer-note{margin-top:10px;color:var(--muted);font-size:12px;text-align:center}
+  /* flying coin style (absolute) */
+  .flying-coin{position:fixed;pointer-events:none;z-index:9999;will-change:transform,opacity}
+  /* confetti canvas */
+  canvas#confetti{position:fixed;left:0;top:0;pointer-events:none;z-index:9998}
+</style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <div class="container" role="main" aria-live="polite">
+    <header>
+      <div class="logo-circle" aria-hidden="true">
+        <!-- generic coin icon (not TikTok logo) -->
+        <svg width="48" height="48" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#fff5cf"/><stop offset="1" stop-color="#ffc177"/></linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="28" fill="url(#lg)" stroke="#e6b06d" stroke-width="2"></circle>
+          <path d="M24 30c2-1 6-1 8 0 3 1 6 4 6 7s-3 7-7 7-8-4-8-8" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1>TAKİP ET Bedava Jeton Al  <span class="badge"></span></h1>
+        <p class="lead">.</p>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <label for="friend">Arkadaşının kullanıcı adı</label>
+        <input id="friend" type="text" placeholder="@abcd23" aria-label="Arkadaş kullanıcı adı" />
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px">
+          <div style="font-weight:700">Jeton Miktarı</div>
+          <div style="font-size:13px;color:var(--muted)">Seçili: <strong id="sel">20</strong></div>
+        </div>
+
+        <div class="amounts" role="list" aria-label="Miktarlar">
+          <div class="amt selected" data-value="20" role="listitem" tabindex="0"><span>20</span><strong>20</strong></div>
+          <div class="amt" data-value="50" role="listitem" tabindex="0"><span>50</span><strong>50</strong></div>
+          <div class="amt" data-value="100" role="listitem" tabindex="0"><span>100</span><strong>100</strong></div>
+          <div class="amt" data-value="250" role="listitem" tabindex="0"><span>250</span><strong>250</strong></div>
+          <div class="amt" data-value="500" role="listitem" tabindex="0"><span>500</span><strong>500</strong></div>
+        </div>
+
+        <button id="send" class="send" aria-live="polite">Bedava Jeton Al</button>
+
+        <div class="progress-wrap">
+          <div class="progress" aria-hidden="true"><i id="prog"></i></div>
+          <div class="status" id="status">Henüz işlem yapılmadı.</div>
+        </div>
+
+        <div class="prank-note" role="note">
+          
+        </div>
+
+        <div class="footer-note"> <strong></strong> </div>
+      </section>
+
+      <aside class="card right">
+        <div style="text-align:center">
+          <div class="big-coin" aria-hidden="true">
+            <!-- decorative large coin -->
+            <svg width="86" height="86" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs><radialGradient id="bg" cx="30%" cy="25%"><stop offset="0" stop-color="#fff3b8"/><stop offset="1" stop-color="#ffc288"/></radialGradient></defs>
+              <circle cx="32" cy="32" r="30" fill="url(#bg)" stroke="#e6b06d" stroke-width="2"/>
+              <path d="M22 28c2-1 6-1 10 0 4 1 7 5 7 9 0 5-4 9-9 9s-9-4-9-9" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div style="font-weight:700;margin-top:10px">Jeton Önizleme</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:6px">Animasyonlu ve eğlenceli.</div>
+        </div>
+
+        <div class="history" id="history" aria-live="polite">
+          <div style="font-weight:700;margin-bottom:8px">Son Gösterimler</div>
+          <!-- inserted via JS -->
+        </div>
+      </aside>
+    </div>
+  </div>
+
+<script>
+(function(){
+  // Elements
+  const amounts = Array.from(document.querySelectorAll('.amt'));
+  const sel = document.getElementById('sel');
+  const input = document.getElementById('friend');
+  const sendBtn = document.getElementById('send');
+  const prog = document.getElementById('prog');
+  const status = document.getElementById('status');
+  const historyEl = document.getElementById('history');
+  let selected = 20;
+  const history = [];
+
+  // select amounts
+  amounts.forEach(a=>{
+    a.addEventListener('click', ()=> setAmount(a));
+    a.addEventListener('keydown', (e)=> { if(e.key==='Enter' || e.key===' ') setAmount(a); });
+  });
+  function setAmount(el){
+    amounts.forEach(x=>x.classList.remove('selected'));
+    el.classList.add('selected');
+    selected = parseInt(el.dataset.value,10);
+    sel.textContent = selected;
+  }
+
+  // fake sequence steps (array of messages)
+  const steps = [
+    {msg: 'Kullanıcı adı doğrulanıyor...', min:300, max:800},
+    {msg: 'Sunucuya bağlanılıyor...', min:600, max:1200},
+    {msg: 'Güvenlik kontrolü (CAPTCHA) atlanıyor...', min:800, max:1300},
+    {msg: 'Jetonlar hazırlanıyor...', min:700, max:1100},
+    {msg: 'Gönderim tamamlanıyor...', min:600, max:900}
+  ];
+
+  function fakeProgressSequence(onComplete){
+    prog.style.width = '0%';
+    let total = 0;
+    // compute total durations
+    const durations = steps.map(s => s.min + Math.random()*(s.max - s.min));
+    const totalDur = durations.reduce((a,b)=>a+b,0);
+    let elapsed = 0;
+    let i = 0;
+    status.textContent = 'Başlatılıyor...';
+    function runStep(){
+      if(i >= steps.length){
+        // finalize to 100%
+        animateProgress(100, 200, ()=> onComplete && onComplete());
+        return;
+      }
+      const step = steps[i];
+      status.textContent = step.msg;
+      const dur = durations[i];
+      // compute progress target percentage for this step
+      const target = Math.round(((elapsed + dur) / totalDur)*100);
+      animateProgress(target, dur, ()=>{
+        elapsed += dur;
+        i++;
+        runStep();
+      });
+    }
+    runStep();
+  }
+
+  // animate progress bar width and return via callback
+  function animateProgress(targetPct, duration, cb){
+    const startPct = parseFloat(prog.style.width) || 0;
+    const start = performance.now();
+    (function tick(now){
+      const t = Math.min(1, (now - start) / duration);
+      const pct = startPct + (targetPct - startPct) * easeOutCubic(t);
+      prog.style.width = pct + '%';
+      if(t < 1) requestAnimationFrame(tick); else { cb && cb(); }
+    })(performance.now());
+  }
+  function easeOutCubic(t){ return 1 - Math.pow(1 - t, 3); }
+
+  // flying coin
+  function createFlyingCoin(x,y){
+    const el = document.createElement('div');
+    el.className = 'flying-coin';
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    el.style.opacity = '1';
+    el.innerHTML = `
+      <svg width="48" height="48" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="gf" x1="0" x2="1"><stop offset="0" stop-color="#fff2b8"/><stop offset="1" stop-color="#ffc18a"/></linearGradient></defs>
+        <circle cx="32" cy="32" r="28" fill="url(#gf)" stroke="#e6b06d" stroke-width="2"></circle>
+        <path d="M22 28c2-1 6-1 10 0 4 1 7 5 7 9 0 5-4 9-9 9s-9-4-9-9" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`;
+    document.body.appendChild(el);
+    return el;
+  }
+
+  // confetti (simple)
+  const confettiCanvas = document.getElementById('confetti');
+  const ctx = confettiCanvas.getContext('2d');
+  function resizeCanvas(){ confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight; }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+  let confettiPieces = [];
+  function startConfetti(){
+    // create pieces
+    confettiPieces = [];
+    const count = 80;
+    for(let i=0;i<count;i++){
+      confettiPieces.push({
+        x: Math.random()*confettiCanvas.width,
+        y: -Math.random()*confettiCanvas.height,
+        vx: (Math.random()-0.5)*6,
+        vy: 2 + Math.random()*4,
+        r: 6 + Math.random()*8,
+        color: `hsl(${Math.random()*360}deg 85% 60%)`,
+        rot: Math.random()*360,
+        rotV: (Math.random()-0.5)*10
+      });
+    }
+    cancelAnimationFrame(confettiRAF);
+    confettiRAF = requestAnimationFrame(confettiLoop);
+    // auto stop after some time
+    setTimeout(()=>{ confettiPieces = []; }, 4000);
+  }
+  let confettiRAF;
+  function confettiLoop(){
+    ctx.clearRect(0,0,confettiCanvas.width, confettiCanvas.height);
+    for(const p of confettiPieces){
+      p.x += p.vx; p.y += p.vy; p.rot += p.rotV; p.vy += 0.05;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot * Math.PI/180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.r/2, -p.r/2, p.r, p.r*0.6);
+      ctx.restore();
+    }
+    if(confettiPieces.length) confettiRAF = requestAnimationFrame(confettiLoop);
+  }
+
+  // send button logic
+  sendBtn.addEventListener('click', ()=>{
+    const user = input.value.trim();
+    if(!user){
+      status.textContent = 'Lütfen arkadaşının kullanıcı adını gir.';
+      return;
+    }
+    // freeze button
+    sendBtn.disabled = true;
+    sendBtn.textContent = 'Kontrol ediliyor...';
+    // reset progress
+    prog.style.width = '0%';
+    // run fake sequence
+    fakeProgressSequence(()=> {
+      // show success
+      status.textContent = `${user} adlı hesaba ${selected} jeton (demo) gösterildi — .`;
+      sendBtn.textContent = 'Tekrar  Yap';
+      sendBtn.disabled = false;
+      // animate coins flying from button to big coin
+      const btnRect = sendBtn.getBoundingClientRect();
+      const target = document.querySelector('.big-coin').getBoundingClientRect();
+      const sx = btnRect.left + btnRect.width/2;
+      const sy = btnRect.top + btnRect.height/2;
+      const tx = target.left + target.width/2;
+      const ty = target.top + target.height/2;
+      for(let i=0;i<8;i++){
+        const coin = createFlyingCoin(sx + (Math.random()*40-20), sy + (Math.random()*30-10));
+        const dur = 700 + Math.random()*700;
+        const start = performance.now() + i*90;
+        (function animate(t){
+          const elapsed = t - start;
+          if(elapsed < 0){ requestAnimationFrame(animate); return; }
+          const p = Math.min(1, elapsed / dur);
+          const e = 1 - Math.pow(1 - p, 3);
+          const curX = sx + (tx - sx) * e + Math.sin(p * Math.PI * 4) * 24 * (1-p);
+          const curY = sy + (ty - sy) * e - 60 * Math.sin(p * Math.PI);
+          coin.style.transform = `translate(${curX}px, ${curY}px) translate(-50%, -50%) scale(${1 - 0.5*p}) rotate(${p*720}deg)`;
+          coin.style.opacity = String(1 - p);
+          if(p < 1) requestAnimationFrame(animate); else coin.remove();
+        })(performance.now());
+      }
+      // push to history
+      history.unshift({user, amount:selected, time: new Date().toLocaleString()});
+      renderHistory();
+      // confetti
+      startConfetti();
+    });
+  });
+
+  function renderHistory(){
+    while(history.length>8) history.pop();
+    let html = '<div style="font-weight:700;margin-bottom:8px">Son Gösterimler</div>';
+    for(const h of history){
+      html += `<div class="row"><div><strong>${h.user}</strong><div style="font-size:12px;color:${getComputedStyle(document.documentElement).getPropertyValue('--muted')||'#98a0b3'}">${h.time}</div></div><div style="font-weight:700">${h.amount}</div></div>`;
+    }
+    historyEl.innerHTML = html;
+  }
+
+  // keyboard enter triggers
+  input.addEventListener('keydown', (e)=>{ if(e.key==='Enter') sendBtn.click(); });
+
+  // initial accessibility text
+  status.textContent = 'Hazır — arkadaşının kullanıcı adını gir ve "Bedava Jeton Al" a bas.';
+})();
+</script>
+</body>
+</html>
